@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shibashi 18 practice guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#03051a);--ink:light-dark(#060923,#eef1f7);--mute:light-dark(#666B7A,#a3a8b6);
+--seal:#060923;--on:#ffffff;--jade:#00ADDB;--line:light-dark(#dfe2e8,#1c2140);--card:light-dark(#fff,#0b1030)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",Arial,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{min-height:44px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;padding:0 18px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+a{color:inherit}
+
+/* hero */
+#hero{background:var(--seal);color:var(--on)}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:18px;font-size:15px;opacity:.9}
+.top h1{font-size:clamp(22px,3vw,28px)}
+#num{font-size:15px;opacity:.85;margin-bottom:6px}
+#name{font-size:clamp(32px,5vw,52px)}
+#cue{font-size:17px;max-width:60ch;margin:14px 0 0}
+#reps{margin-top:18px;font-size:17px;font-weight:600}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ctl button{border-color:rgba(255,255,255,.6)}
+#play{background:var(--jade);color:#060923;border-color:var(--jade);font-weight:600;min-width:120px}
+#vid{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:500}
+#vid[hidden]{display:none}
+.dial{position:relative;aspect-ratio:1;max-width:400px;width:100%;justify-self:center}
+.side{display:grid;justify-items:center;gap:8px;text-align:center}
+.dial svg.r{width:100%;height:100%;transform:rotate(-90deg)}
+#fig{position:absolute;inset:9%;width:82%;height:82%}
+#fig line{stroke-linecap:round}
+#fig .f{stroke:#f4fcff;fill:#f4fcff}
+#fig .b{stroke:#9fd9ec;fill:#9fd9ec}
+#fig .t{fill:#5fbfe0;stroke:#5fbfe0;stroke-width:12;stroke-linejoin:round}
+#fig .g{stroke:rgba(255,255,255,.25)}
+#breath{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:clamp(30px,5vw,46px)}
+#clock{font-size:20px;opacity:.9;font-variant-numeric:tabular-nums}
+#orb{position:absolute;inset:22%;border-radius:50%;background:rgba(0,173,219,.14);transform:scale(.7);transition:transform 1s ease-in-out}
+#next{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35);font-size:15px}
+#next b{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:20px;display:block}
+@media(max-width:760px){#hero .wrap{grid-template-columns:minmax(0,1fr)}.side{order:-1}.dial{max-width:300px}}
+@media(prefers-reduced-motion:reduce){#orb,.ring{transition:none!important}}
+
+/* video */
+#vband{background:#0b1030;color:#fff}
+.vw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.vbox{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.vbox iframe,#yt{width:100%;height:100%;border:0;display:block}
+.vside h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+.vside p{margin:0 0 14px;color:#c9cfdd}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px}
+.tick input{width:22px;height:22px;min-height:0}
+.small{font-size:14px}
+@media(max-width:760px){.vw{grid-template-columns:minmax(0,1fr)}}
+/* list */
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.head h2{font-size:clamp(26px,3.5vw,36px)}
+.head p{margin:0;color:var(--mute)}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+li.cur{border-color:#00ADDB;box-shadow:inset 0 0 0 1px #00ADDB}
+li.done{opacity:.6}
+li .n{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:26px;color:#00ADDB;grid-row:span 3;width:1.6em;text-align:center}
+li h3{font-size:19px}
+li h3 button{all:unset;cursor:pointer}
+li h3 button:focus-visible{outline:3px solid var(--jade)}
+li p{margin:0;font-size:15px;color:var(--mute)}
+li .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+li .row input{width:64px;min-height:36px;padding:0 8px}
+li .row input.t{width:76px}
+li .row label{display:flex;gap:6px;align-items:center}
+
+/* settings */
+#set .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;align-items:end}
+#set label{display:grid;gap:6px;font-weight:500}
+#set small{color:var(--mute);font-weight:400}
+#set{border-top:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+
+<section id="hero" class="band">
+  <div class="wrap">
+    <div>
+      <div class="top"><h1>Shibashi 18</h1><span id="total">Session 0:00 of 0:00</span></div>
+      <div id="num">Movement 1 of 18</div>
+      <h2 id="name">Opening</h2>
+      <p id="cue"></p>
+      <div id="reps"></div>
+      
+      <div class="ctl">
+        <button id="prev" aria-label="Previous movement">Back</button>
+        <button id="play">Start</button>
+        <button id="skip" aria-label="Next movement">Next</button>
+        <button id="reset">Restart</button>
+      </div>
+      <div id="next"></div>
+    </div>
+    <div class="side">
+    <div class="dial">
+      <div id="orb"></div>
+      <svg class="r" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3"/>
+        <circle class="ring" id="ring" cx="50" cy="50" r="46" fill="none" stroke="#00ADDB" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset .3s linear"/>
+      </svg>
+      <svg id="fig" viewBox="0 0 200 240" role="img" aria-label="Figure showing the movement"><line class="g" stroke-width="2" x1="40" y1="224" x2="160" y2="224"/><g id="body"></g></svg>
+    </div>
+    <div id="breath">Ready</div><div id="clock">0:00</div>
+    </div>
+  </div>
+</section>
+
+<section id="vband" class="band">
+  <div class="wrap vw">
+    <div class="vbox"><div id="yt"></div></div>
+    <div class="vside">
+      <h2>Follow along with the video</h2>
+      <p>The video jumps to each movement as the guide moves on, and plays and pauses with the Start button.</p>
+      <label class="tick"><input id="sync" type="checkbox" checked> Play the video along with the guide</label>
+      <label class="tick"><input id="mute" type="checkbox"> Mute the video (keep the chime)</label>
+      <p class="small">Video: Qi Gong Shibashi with Gwen and Yudha, from the Living Well With Gwen channel on YouTube.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>The eighteen movements</h2>
+      <p>Tap a name to jump there. Edit reps and video times to match your teacher.</p>
+    </div>
+    <ol id="list"></ol>
+  </div>
+</section>
+
+<section id="set" class="band">
+  <div class="wrap">
+    <label for="url">Reference YouTube video
+      <input id="url" type="url" placeholder="Paste a YouTube link">
+      <small>Then add the start time for each movement above, like 3:25.</small>
+    </label>
+    <label for="prep">Pause before each movement, seconds
+      <input id="prep" type="number" min="0" max="20" step="1">
+    </label>
+    <label style="grid-template-columns:auto 1fr;align-items:center"><input id="chime" type="checkbox" style="min-height:22px;width:22px"> Soft chime when a movement changes</label>
+  </div>
+  <div class="wrap"><p class="note">Timing follows the video above: each movement lasts as long as it does there, and movements 11 to 13 are done on the left, then again on the right, as in the video. Start times come from the video's own chapters where it has them and a viewer's comment for the rest. Breath counts are estimates (about one breath per 10 seconds), not counted from the video. The figures are simple front-view sketches to jog your memory, not exact form.</p></div>
+</section>
+
+<script>
+{
+const M0=[
+["Opening","Raise the arms","Feet shoulder width, knees soft. Float the arms up to shoulder height as you inhale, then sink the knees and press the palms down as you exhale."],
+["Opening the chest","Broaden the chest","Raise the arms in front, open them wide to the sides as you inhale, bring them back in front and lower as you exhale."],
+["Painting a rainbow","Rainbow dance","Arms overhead. Shift weight to one side, one arm arcs down, the other curves above the head. Alternate sides with each breath."],
+["Separating the clouds","Circling arms","Cross the wrists low, raise them crossed overhead as you inhale, open and circle the arms down to the sides as you exhale."],
+["Rolling arms","Repel the monkey","Turn the waist, one arm circles back and up behind you while the other palm pushes forward. Alternate sides."],
+["Rowing the boat","Row in the middle of the lake","Arms sweep up and back overhead, then fold forward and down past the knees as if pulling oars. Rise and repeat."],
+["Holding the ball","Lift the ball","Shift weight forward, one palm lifts an imaginary ball across the body to the opposite shoulder, heel lifts. Alternate sides."],
+["Gazing at the moon","Turn to look at the moon","Turn the waist and look back over the shoulder as both arms swing up and behind you toward the moon. Alternate sides."],
+["Turning and pushing","Turn the waist, push the palm","In a horse stance, turn the waist and push one palm forward while the other draws back to the hip. Alternate sides."],
+["Cloud hands","Wave hands like clouds","In a horse stance, palms pass in front of the face and belly in slow circles as the waist turns side to side."],
+["Scooping the sea","Look at the sky","Step forward, bend and scoop down with both hands, then rise and open the arms up to the sky, looking up."],
+["Pushing waves","Push the waves","Shift the weight back and draw the palms to the chest as you inhale, shift forward and push the palms out as you exhale."],
+["Flying dove","Dove spreads its wings","Shift back and open the arms wide like wings as you inhale, shift forward and bring the palms together in front as you exhale."],
+["Punching","Stretch out the fist","In a horse stance, punch slowly forward with one fist while the other draws back to the waist. Alternate sides."],
+["Flying wild goose","Wild goose flies","Rise onto the toes and lift the arms like wings as you inhale, sink into the knees and lower the wings as you exhale."],
+["Rotating wheel","Turning the wheel","Arms circle overhead and around in a big wheel, the waist following. Several circles one way, then the other."],
+["Bouncing the ball","Step and bounce the ball","Lift one knee and the opposite hand as if bouncing a ball, step down, then the other side. Light and springy."],
+["Closing","Press the palms, calm the qi","Palms rise in front to chest height as you inhale and press slowly down to the belly as you exhale. Finish standing quietly."]
+];
+
+const D={la:[10,10],ra:[10,10],lf:0,rf:0,sq:0,lean:0,bend:0,up:0,lk:0,rk:0,wide:0};
+const F0=[
+[[{la:[12,12],sq:.35,ra:[12,12]},{la:[70,70],ra:[70,70],lf:1,rf:1}]],
+[[{la:[70,70],ra:[70,70],lf:1,rf:1,sq:.25},{la:[95,95],ra:[95,95]}]],
+[[{la:[165,195],ra:[165,195]},{la:[170,205],ra:[60,35],lean:-12,wide:.4}],1],
+[[{la:[15,-40],ra:[15,-40],sq:.25},{la:[165,205],ra:[165,205]},{la:[100,100],ra:[100,100],sq:.1}]],
+[[{la:[30,-50],ra:[30,-50],sq:.35,wide:.5},{la:[115,155],ra:[75,80],rf:.8,sq:.35,wide:.5,lean:-6}],1],
+[[{la:[170,178],ra:[170,178]},{la:[18,8],ra:[18,8],bend:.85,sq:.3}]],
+[[{la:[12,12],ra:[12,12],sq:.2},{la:[35,-115],ra:[12,12],up:1}],1],
+[[{la:[15,15],ra:[15,15],sq:.3},{la:[205,215],ra:[140,150],lean:14}],1],
+[[{la:[30,-40],ra:[30,-40],sq:.5,wide:1},{la:[80,85],lf:.9,ra:[30,-45],sq:.5,wide:1,lean:-5}],1],
+[[{la:[100,150],ra:[22,-35],sq:.4,wide:1,lean:6},{la:[22,-35],ra:[100,150],sq:.4,wide:1,lean:-6}]],
+[[{la:[12,12],ra:[12,12]},{la:[8,-12],ra:[8,-12],bend:.9,sq:.35},{la:[150,170],ra:[150,170]}]],
+[[{la:[25,-80],ra:[25,-80],sq:.35,lean:4},{la:[75,75],ra:[75,75],lf:1,rf:1,lean:-4}]],
+[[{la:[80,80],ra:[80,80],lf:1,rf:1},{la:[105,105],ra:[105,105],sq:.3}]],
+[[{la:[25,-70],ra:[25,-70],sq:.5,wide:1},{la:[85,85],lf:1,ra:[25,-70],sq:.5,wide:1}],1],
+[[{la:[20,25],ra:[20,25],sq:.4},{la:[120,105],ra:[120,105],up:1}]],
+[[{la:[170,180],ra:[170,180]},{la:[100,95],ra:[-55,-70],lean:14},{la:[10,10],ra:[10,10],bend:.35,sq:.3},{la:[-55,-70],ra:[100,95],lean:-14}]],
+[[{la:[15,15],ra:[15,15]},{la:[15,15],ra:[95,120],lk:1}],1],
+[[{la:[15,-30],ra:[15,-30],sq:.3},{la:[40,-95],ra:[40,-95]}]]
+];
+const SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,12,10,11,12,13,14,15,16,17],LAST=SEQ.length-1,NUM=SEQ.map(i=>i+1);
+const SIDE=SEQ.map((_,k)=>k>=10&&k<=12?'left side':k>=13&&k<=15?'right side':'');
+const M=SEQ.map((i,k)=>[M0[i][0]+(SIDE[k]?', '+SIDE[k]:''),M0[i][1],M0[i][2]]);
+const F=SEQ.map((i,k)=>[F0[i][0],F0[i][1],SIDE[k]==='right side']);
+const VID={sec:[48,87,52,63,65,59,55,47,58,109,79,76,85,69,66,72,54,62,84,27,82],ts:['0:38','1:26','2:53','3:45','4:48','5:53','6:52','7:47','8:34','9:32','11:21','12:40','13:56','15:21','16:30','17:36','18:48','19:42','20:44','22:08','22:35']};
+const mix=(a,b,f)=>{const o={};for(const k in D)o[k]=Array.isArray(D[k])?[0,1].map(j=>a[k][j]+(b[k][j]-a[k][j])*f):a[k]+(b[k]-a[k])*f;return o};
+const pose=(k,ph)=>{const K=F[k][0].map(p=>({...D,...p})),n=K.length,s=ph*n,i=Math.floor(s)%n,f=(1-Math.cos(Math.PI*(s-Math.floor(s))))/2;return mix(K[i],K[(i+1)%n],f)};
+const rad=d=>d*Math.PI/180,r1=n=>n.toFixed(1);
+function figure(p,flip){
+  const G=224,lift=p.up*8,hy=G-66+p.sq*16-lift,fx=15+p.wide*18,L=rad(p.lean);
+  const T=58*(1-.5*p.bend),nx=100+T*Math.sin(L),ny=hy-T*Math.cos(L);
+  const px=Math.cos(L),py=Math.sin(L);
+  const sh=s=>[nx+s*17*px+3*Math.sin(L),ny+s*17*py+6];
+  const seg=(a,b,w,c)=>`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke-width="${w}" class="${c}"/>`;
+  const arm=(s,a,f)=>{const S=sh(s),m=1-.72*f,v=d=>[s*Math.sin(rad(d)),Math.cos(rad(d))],u=v(a[0]),w=v(a[1]),e=[S[0]+29*m*u[0],S[1]+29*m*u[1]],h=[e[0]+27*m*w[0],e[1]+27*m*w[1]],c=s<0?'b':'f';return seg(S,e,12,c)+seg(e,h,9.5,c)+`<circle class="${c}" cx="${r1(h[0])}" cy="${r1(h[1])}" r="${r1(5.5+3*f)}"/>`};
+  const leg=(s,kl)=>{const H=[100+s*9,hy];let Fo=[100+s*fx,G-lift-4];const dx=Fo[0]-H[0],dy=Fo[1]-H[1],d=Math.hypot(dx,dy),o=Math.sqrt(Math.max(0,32*32-(d/2)**2));let K=[(H[0]+Fo[0])/2+s*o*Math.abs(dy)/d,(H[1]+Fo[1])/2];if(kl){const K2=[H[0]+s*3,hy+12],F2=[H[0]+s*2,hy+40];K=K.map((v,j)=>v+(K2[j]-v)*kl);Fo=Fo.map((v,j)=>v+(F2[j]-v)*kl)}const c=s<0?'b':'f';return seg(H,K,15,c)+seg(K,Fo,11,c)+`<ellipse class="${c}" cx="${r1(Fo[0]+s*4)}" cy="${r1(Fo[1]+3)}" rx="9" ry="4.5"/>`};
+  const hx=nx+(17-p.bend*6)*Math.sin(L),hyy=ny-(17-p.bend*22)*Math.cos(L);
+  const A=sh(-1),B=sh(1),hp=[[100-13,hy+2],[100+13,hy+2]];
+  const torso=`<path class="t" d="M${r1(A[0])} ${r1(A[1]-2)}L${r1(B[0])} ${r1(B[1]-2)}L${r1(hp[1][0])} ${r1(hp[1][1])}L${r1(hp[0][0])} ${r1(hp[0][1])}Z"/>`;
+  return `<g transform="${flip?'matrix(-1 0 0 1 200 0)':''}">${leg(-1,p.lk)}${arm(-1,p.la,p.lf)}${torso}${seg([nx,ny+4],[hx,hyy],8,'f')}${leg(1,p.rk)}<ellipse class="f" cx="${r1(hx)}" cy="${r1(hyy-4)}" rx="12" ry="14"/>${arm(1,p.ra,p.rf)}</g>`;
+}
+const KEY='shibashi18v2';
+const $=i=>document.getElementById(i);
+let S={i:0,t:0,run:false,prep:3,url:'https://www.youtube.com/watch?v=-oWsJy20emc',chime:true,sec:VID.sec.slice(),reps:VID.sec.map(x=>Math.max(2,Math.round(x/10))),ts:VID.ts.slice()};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.run=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+
+const dur=k=>S.prep+S.sec[k],spr=k=>S.sec[k]/S.reps[k];
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const vidId=u=>{const m=(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''};
+const secs=t=>{if(!t)return null;const p=String(t).trim().split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((a,b)=>a*60+b,0)};
+const vlink=k=>{const id=vidId(S.url),s=secs(S.ts[k]);return id&&s!=null?`https://www.youtube.com/watch?v=${id}&t=${s}s`:''};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+let actx;
+const chime=()=>{if(!S.chime)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=528;o.type='sine';g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+2.2);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+2.3)}catch(e){}};
+
+function list(){
+  $('list').innerHTML=M.map((m,k)=>`<li class="${k===S.i?'cur':k<S.i?'done':''}">
+    <span class="n">${NUM[k]}</span>
+    <h3><button data-go="${k}">${m[0]}</button></h3>
+    <p>${m[1]}</p>
+    <div class="row"><label>Reps <input type="number" min="1" max="30" id="r${k}" data-r="${k}" value="${S.reps[k]}"></label>
+    <label>Seconds <input type="number" min="5" max="600" id="s${k}" data-s="${k}" value="${S.sec[k]}"></label>
+    <label>Video at <input class="t" id="t${k}" data-t="${k}" placeholder="m:ss" value="${esc(S.ts[k])}"></label>
+    <span>${fmt(dur(k))}</span></div></li>`).join('');
+}
+function draw(){
+  const k=S.i,m=M[k],d=dur(k),inPrep=S.t<S.prep;
+  $('num').textContent=`Movement ${NUM[k]} of 18`;
+  $('name').textContent=m[0];
+  $('cue').textContent=m[2];
+  const done=Math.max(0,S.t-S.prep),rep=Math.min(S.reps[k],Math.floor(done/spr(k))+1);
+  $('reps').textContent=inPrep?`About ${S.reps[k]} breaths over ${fmt(S.sec[k])}, as in the video`:`Repetition ${rep} of ${S.reps[k]}`;
+  let b='Ready',scale=.7;
+  if(S.t>=d&&k===LAST)b='Complete';
+  else if(inPrep)b=S.run?'Get ready':(S.t?'Paused':'Ready');
+  else{const ph=(done%spr(k))/spr(k);b=ph<.5?'Inhale':'Exhale';scale=ph<.5?.7+.3*(ph*2):1-.3*((ph-.5)*2);if(!S.run)b='Paused'}
+  $('breath').textContent=b;{const live=S.run&&!inPrep,dt=performance.now()/1000,ph=live?(done%spr(k))/spr(k):(dt%spr(k))/spr(k),rp=Math.floor(live?done/spr(k):dt/spr(k));$('body').innerHTML=figure(pose(k,ph),(F[k][2]||F[k][1]&&rp%2===1))}$('orb').style.transform=`scale(${scale})`;
+  $('clock').textContent=inPrep?fmt(S.prep-S.t)+' to begin':fmt(d-S.t)+' left';
+  $('ring').style.strokeDashoffset=100-100*Math.min(1,S.t/d);
+  $('play').textContent=S.run?'Pause':(S.t||k?'Resume':'Start');
+  const n=M[k+1];
+  $('next').innerHTML=n?`Next<b>${NUM[k+1]}. ${n[0]}</b>about ${S.reps[k+1]} breaths`:'Last movement. Stand quietly afterwards.';
+  
+  let el=0,tot=0;M.forEach((_,j)=>{tot+=dur(j);if(j<k)el+=dur(j)});
+  $('total').textContent=`Session ${fmt(el+Math.min(S.t,d))} of ${fmt(tot)}`;
+  document.querySelectorAll('#list li').forEach((li,j)=>li.className=j===k?'cur':j<k?'done':'');
+}
+let yt=null,ytReady=false;
+const vsync=()=>$('sync').checked;
+function seekTo(k){if(!ytReady)return;const t=secs(S.ts[k]);if(t!=null)yt.seekTo(t,true);if(vsync()&&S.run)yt.playVideo();}
+function ytPlay(on){if(!ytReady||!vsync())return;on?yt.playVideo():yt.pauseVideo();}
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{videoId:vidId(S.url),playerVars:{rel:0,playsinline:1,modestbranding:1,start:secs(S.ts[S.i])||0},events:{onReady:()=>{ytReady=true;if($('mute').checked)yt.mute();}}});};
+function go(k){S.i=Math.max(0,Math.min(LAST,k));S.t=0;save();draw();seekTo(S.i);}
+let last=0;
+function tick(now){
+  if(S.run){
+    const dt=(now-last)/1000;S.t+=dt;
+    if(S.t>=dur(S.i)){if(S.i<LAST){S.i++;S.t=0;chime();save();seekTo(S.i)}else{S.t=dur(LAST);S.run=false;chime();save();ytPlay(false)}}
+  }
+  draw();
+  last=now;requestAnimationFrame(tick);
+}
+
+$('play').addEventListener('click',()=>{if(S.i===LAST&&S.t>=dur(LAST)){S.i=0;S.t=0}S.run=!S.run;if(S.run&&!S.t&&!S.i)chime();if(S.run&&!S.t)seekTo(S.i);ytPlay(S.run);save();draw()});
+$('mute').addEventListener('change',e=>{if(ytReady)e.target.checked?yt.mute():yt.unMute()});
+$('sync').addEventListener('change',e=>{if(!e.target.checked&&ytReady)yt.pauseVideo()});
+$('prev').addEventListener('click',()=>go(S.t>2&&S.i>=0?S.i:S.i-1));
+$('skip').addEventListener('click',()=>{go(S.i+1);if(S.run)chime()});
+$('reset').addEventListener('click',()=>{S.run=false;ytPlay(false);go(0)});
+$('list').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);$('hero').scrollIntoView({behavior:'smooth'})}});
+$('list').addEventListener('input',e=>{const r=e.target.dataset.r,t=e.target.dataset.t,sc=e.target.dataset.s;
+  if(sc!=null){const v=parseInt(e.target.value,10);if(v>=5)S.sec[sc]=v}
+  if(r!=null){const v=parseInt(e.target.value,10);if(v>0)S.reps[r]=v}
+  if(t!=null)S.ts[t]=e.target.value.trim();
+  save();draw();
+  if(r!=null||sc!=null)e.target.closest('li').querySelector('.row span').textContent=fmt(dur(+(r??sc)));
+});
+$('url').value=S.url;$('prep').value=S.prep;$('chime').checked=S.chime;
+$('url').addEventListener('input',e=>{S.url=e.target.value.trim();save();draw()});
+$('prep').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>=0){S.prep=v;save();list();draw()}});
+$('chime').addEventListener('change',e=>{S.chime=e.target.checked;save()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  if(e.key==='ArrowRight')$('skip').click();
+  if(e.key==='ArrowLeft')$('prev').click();});
+
+list();draw();requestAnimationFrame(t=>{last=t;tick(t)});
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
