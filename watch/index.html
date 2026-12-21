@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shibashi 18 with Gwen and Yudha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#00ADDB;--navy:#060923;--grey:#666B7A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:#fff;font-family:Arial,Helvetica,sans-serif}
+header{padding:14px 18px 10px;text-align:center}
+h1{font-family:Oswald,Arial,sans-serif;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:22px;margin:0;color:var(--blue)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 12px 40px}
+.vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.vid iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.now{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.now .lbl{flex:1;min-width:0}
+.now small{display:block;color:#9aa0b0;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.now b{display:block;font-family:Oswald,Arial,sans-serif;font-weight:400;font-size:26px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .next{color:#c9ccd6;font-size:15px;margin-top:2px}
+button{font:inherit;cursor:pointer}
+.nav{background:var(--blue);color:var(--navy);border:0;border-radius:50%;width:52px;height:52px;font-size:24px;font-weight:bold;flex:none}
+.nav:disabled{opacity:.35;cursor:default}
+ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+li button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#11163a;color:#fff;border:2px solid transparent;border-radius:10px;padding:12px}
+li button:hover{border-color:#2a3170}
+li .n{flex:none;width:34px;height:34px;border-radius:50%;background:#1c2350;color:var(--blue);display:grid;place-items:center;font-family:Oswald,Arial,sans-serif;font-size:16px}
+li .t{flex:1;min-width:0}
+li .t span{display:block;font-size:16px}
+li .t em{display:block;font-style:normal;color:#9aa0b0;font-size:13px;margin-top:2px}
+li.on button{border-color:var(--blue);background:#0b2a45}
+li.on .n{background:var(--blue);color:var(--navy)}
+.note{color:#9aa0b0;font-size:13px;text-align:center;margin-top:22px}
+.note a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header><h1>Shibashi 18 &middot; Gwen &amp; Yudha</h1></header>
+<div class="wrap">
+  <div class="vid"><div id="yt"></div></div>
+  <div class="now">
+    <button class="nav" id="prev" aria-label="Previous movement">&#8249;</button>
+    <div class="lbl"><small id="pos">Movement 1 of 18</small><b id="cur">Opening</b><div class="next" id="nxt">Next: Opening the chest</div></div>
+    <button class="nav" id="next" aria-label="Next movement">&#8250;</button>
+  </div>
+  <ol id="list"></ol>
+  <p class="note">Tap any movement to jump the video there. Video by <a href="https://www.youtube.com/watch?v=-oWsJy20emc" target="_blank" rel="noopener">Living Well With Gwen</a>.</p>
+</div>
+<script>
+const VIDEO='-oWsJy20emc';
+// [number, name, short cue, start time]
+const STEPS=[
+[1,'Opening','Raise the arms','0:38'],
+[2,'Opening the chest','Broaden the chest','1:26'],
+[3,'Painting a rainbow','Rainbow dance','2:53'],
+[4,'Separating the clouds','Circling arms','3:45'],
+[5,'Rolling arms','Repel the monkey','4:48'],
+[6,'Rowing the boat','Row in the middle of the lake','5:53'],
+[7,'Holding the ball','Lift the ball','6:52'],
+[8,'Gazing at the moon','Turn to look at the moon','7:47'],
+[9,'Turning and pushing','Turn the waist, push the palm','8:34'],
+[10,'Cloud hands','Wave hands like clouds','9:32'],
+[11,'Scooping the sea','Left side','11:21'],
+[12,'Pushing waves','Left side','12:40'],
+[13,'Flying dove','Left side','13:56'],
+[11,'Scooping the sea','Right side','15:21'],
+[12,'Pushing waves','Right side','16:30'],
+[13,'Flying dove','Right side','17:36'],
+[14,'Punching','Stretch out the fist','18:48'],
+[15,'Flying wild goose','Wild goose flies','19:42'],
+[16,'Rotating wheel','Turning the wheel','20:44'],
+[17,'Bouncing the ball','Step and bounce the ball','22:08'],
+[18,'Closing','Press the palms, calm the qi','22:35'],
+['~','Meditation','Rest and breathe','23:57']
+];
+const sec=t=>{const[m,s]=t.split(':').map(Number);return m*60+s};
+const T=STEPS.map(s=>sec(s[3]));
+const $=id=>document.getElementById(id);
+let cur=-1,player=null,ready=false;
+
+const list=$('list');
+STEPS.forEach((s,k)=>{
+  const li=document.createElement('li');
+  const b=document.createElement('button');
+  b.innerHTML='<span class="n"></span><span class="t"><span></span><em></em></span>';
+  b.querySelector('.n').textContent=s[0];
+  b.querySelector('.t span').textContent=s[1];
+  b.querySelector('em').textContent=s[2]+' \u00b7 '+s[3];
+  b.addEventListener('click',()=>jump(k));
+  li.appendChild(b);list.appendChild(li);
+});
+function label(k){const s=STEPS[k];return s[1]+(s[2]==='Left side'||s[2]==='Right side'?', '+s[2].toLowerCase():'')}
+function show(k){
+  if(k===cur)return;cur=k;
+  [...list.children].forEach((li,i)=>li.classList.toggle('on',i===k));
+  const s=STEPS[k];
+  $('pos').textContent=s[0]==='~'?'After the 18 movements':'Movement '+s[0]+' of 18';
+  $('cur').textContent=label(k);
+  $('nxt').textContent=k<STEPS.length-1?'Next: '+label(k+1)+' at '+STEPS[k+1][3]:'Last part of the video';
+  $('prev').disabled=k===0;$('next').disabled=k===STEPS.length-1;
+}
+function stepAt(t){let k=0;for(let i=0;i<T.length;i++)if(t>=T[i]-0.5)k=i;return k}
+function jump(k){
+  show(k);
+  if(ready){player.seekTo(T[k],true);player.playVideo();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('prev').addEventListener('click',()=>jump(Math.max(0,cur-1)));
+$('next').addEventListener('click',()=>jump(Math.min(STEPS.length-1,cur+1)));
+show(0);
+
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:VIDEO,
+    playerVars:{rel:0,playsinline:1,modestbranding:1,start:T[0]},
+    events:{onReady:()=>{ready=true}}});
+};
+setInterval(()=>{if(ready&&player.getCurrentTime){const t=player.getCurrentTime();if(t>=T[0]-0.5)show(stepAt(t))}},500);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
