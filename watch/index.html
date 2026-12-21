@@ -32,6 +32,10 @@ li .t span{display:block;font-size:16px}
 li .t em{display:block;font-style:normal;color:#9aa0b0;font-size:13px;margin-top:2px}
 li.on button{border-color:var(--blue);background:#0b2a45}
 li.on .n{background:var(--blue);color:var(--navy)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ctl button{flex:1;min-width:100px;white-space:nowrap;background:#11163a;color:#fff;border:2px solid #2a3170;border-radius:999px;padding:11px 14px;font-size:15px}
+.ctl button.on{border-color:var(--blue);color:var(--blue)}
+.ctl button.play{background:var(--blue);border-color:var(--blue);color:var(--navy);font-weight:bold}
 .note{color:#9aa0b0;font-size:13px;text-align:center;margin-top:22px}
 .note a{color:var(--blue)}
 </style>
@@ -44,6 +48,11 @@ li.on .n{background:var(--blue);color:var(--navy)}
     <button class="nav" id="prev" aria-label="Previous movement">&#8249;</button>
     <div class="lbl"><small id="pos">Movement 1 of 18</small><b id="cur">Opening</b><div class="next" id="nxt">Next: Opening the chest</div></div>
     <button class="nav" id="next" aria-label="Next movement">&#8250;</button>
+  </div>
+  <div class="ctl">
+    <button class="play" id="play">&#9654; Play</button>
+    <button id="snd" class="on" aria-pressed="true">Sound: On</button>
+    <button id="bell" class="on" aria-pressed="true">Bell: On</button>
   </div>
   <ol id="list"></ol>
   <p class="note">Tap any movement to jump the video there. Video by <a href="https://www.youtube.com/watch?v=-oWsJy20emc" target="_blank" rel="noopener">Living Well With Gwen</a>.</p>
@@ -78,7 +87,17 @@ const STEPS=[
 const sec=t=>{const[m,s]=t.split(':').map(Number);return m*60+s};
 const T=STEPS.map(s=>sec(s[3]));
 const $=id=>document.getElementById(id);
-let cur=-1,player=null,ready=false;
+let cur=-1,player=null,ready=false,actx=null,playing=false;
+const OPT=Object.assign({sound:true,bell:true},JSON.parse(localStorage.getItem('shibashiWatch')||'{}'));
+const save=()=>localStorage.setItem('shibashiWatch',JSON.stringify(OPT));
+function unlock(){try{actx=actx||new AudioContext();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function bell(){if(!OPT.bell)return;try{unlock();const t=actx.currentTime;[528,792].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i?.08:.25,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+2.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+2.6)})}catch(e){}}
+function paintOpts(){
+  $('snd').textContent='Sound: '+(OPT.sound?'On':'Off');$('snd').classList.toggle('on',OPT.sound);$('snd').setAttribute('aria-pressed',OPT.sound);
+  $('bell').textContent='Bell: '+(OPT.bell?'On':'Off');$('bell').classList.toggle('on',OPT.bell);$('bell').setAttribute('aria-pressed',OPT.bell);
+}
+function applySound(){if(ready){OPT.sound?player.unMute():player.mute()}}
+document.addEventListener('pointerdown',unlock);
 
 const list=$('list');
 STEPS.forEach((s,k)=>{
@@ -109,14 +128,18 @@ function jump(k){
 }
 $('prev').addEventListener('click',()=>jump(Math.max(0,cur-1)));
 $('next').addEventListener('click',()=>jump(Math.min(STEPS.length-1,cur+1)));
-show(0);
+show(0);paintOpts();
+$('snd').addEventListener('click',()=>{OPT.sound=!OPT.sound;save();paintOpts();applySound()});
+$('bell').addEventListener('click',()=>{OPT.bell=!OPT.bell;save();paintOpts();if(OPT.bell)bell()});
+$('play').addEventListener('click',()=>{unlock();if(!ready)return;playing?player.pauseVideo():player.playVideo()});
 
 window.onYouTubeIframeAPIReady=function(){
   player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:VIDEO,
     playerVars:{rel:0,playsinline:1,modestbranding:1,start:T[0]},
-    events:{onReady:()=>{ready=true}}});
+    events:{onReady:()=>{ready=true;applySound()},
+      onStateChange:e=>{playing=e.data===1;$('play').innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play'}}});
 };
-setInterval(()=>{if(ready&&player.getCurrentTime){const t=player.getCurrentTime();if(t>=T[0]-0.5)show(stepAt(t))}},500);
+setInterval(()=>{if(ready&&player.getCurrentTime){const t=player.getCurrentTime();if(t>=T[0]-0.5){const k=stepAt(t);if(k!==cur){const auto=playing&&cur>=0&&k===cur+1;show(k);if(auto)bell()}}}},500);
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body>
