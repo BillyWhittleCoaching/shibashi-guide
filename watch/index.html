@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shibashi 18 with Gwen and Yudha</title>
+<title>Shibashi 18</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -23,13 +23,16 @@ h1{font-family:Oswald,Arial,sans-serif;font-weight:600;letter-spacing:.04em;text
 button{font:inherit;cursor:pointer}
 .nav{background:var(--blue);color:var(--navy);border:0;border-radius:50%;width:52px;height:52px;font-size:24px;font-weight:bold;flex:none}
 .nav:disabled{opacity:.35;cursor:default}
-ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-li button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#11163a;color:#fff;border:2px solid transparent;border-radius:10px;padding:12px}
+ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px;grid-auto-rows:64px}
+li{display:flex;min-width:0}
+@media(min-width:700px){ol{grid-template-columns:1fr 1fr}}
+li .tm{flex:none;color:#9aa0b0;font-size:14px;font-variant-numeric:tabular-nums}
+li button{width:100%;height:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#11163a;color:#fff;border:2px solid transparent;border-radius:10px;padding:12px}
 li button:hover{border-color:#2a3170}
 li .n{flex:none;width:34px;height:34px;border-radius:50%;background:#1c2350;color:var(--blue);display:grid;place-items:center;font-family:Oswald,Arial,sans-serif;font-size:16px}
 li .t{flex:1;min-width:0}
-li .t span{display:block;font-size:16px}
-li .t em{display:block;font-style:normal;color:#9aa0b0;font-size:13px;margin-top:2px}
+li .t span{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .t em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal;color:#9aa0b0;font-size:13px;margin-top:2px}
 li.on button{border-color:var(--blue);background:#0b2a45}
 li.on .n{background:var(--blue);color:var(--navy)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
@@ -41,7 +44,7 @@ li.on .n{background:var(--blue);color:var(--navy)}
 </style>
 </head>
 <body>
-<header><h1>Shibashi 18 &middot; Gwen &amp; Yudha</h1></header>
+<header><h1>Shibashi 18</h1></header>
 <div class="wrap">
   <div class="vid"><div id="yt"></div></div>
   <div class="now">
@@ -82,7 +85,7 @@ const STEPS=[
 [16,'Rotating wheel','Turning the wheel','20:44'],
 [17,'Bouncing the ball','Step and bounce the ball','22:08'],
 [18,'Closing','Press the palms, calm the qi','22:35'],
-['~','Meditation','Rest and breathe','23:57']
+['\u2022','Meditation','Rest and breathe','23:57']
 ];
 const sec=t=>{const[m,s]=t.split(':').map(Number);return m*60+s};
 const T=STEPS.map(s=>sec(s[3]));
@@ -103,10 +106,10 @@ const list=$('list');
 STEPS.forEach((s,k)=>{
   const li=document.createElement('li');
   const b=document.createElement('button');
-  b.innerHTML='<span class="n"></span><span class="t"><span></span><em></em></span>';
+  b.innerHTML='<span class="n"></span><span class="t"><span></span><em></em></span><span class="tm"></span>';
   b.querySelector('.n').textContent=s[0];
   b.querySelector('.t span').textContent=s[1];
-  b.querySelector('em').textContent=s[2]+' \u00b7 '+s[3];
+  b.querySelector('em').textContent=s[2];b.querySelector('.tm').textContent=s[3];
   b.addEventListener('click',()=>jump(k));
   li.appendChild(b);list.appendChild(li);
 });
@@ -115,7 +118,7 @@ function show(k){
   if(k===cur)return;cur=k;
   [...list.children].forEach((li,i)=>li.classList.toggle('on',i===k));
   const s=STEPS[k];
-  $('pos').textContent=s[0]==='~'?'After the 18 movements':'Movement '+s[0]+' of 18';
+  $('pos').textContent=s[0]==='\u2022'?'After the 18 movements':'Movement '+s[0]+' of 18';
   $('cur').textContent=label(k);
   $('nxt').textContent=k<STEPS.length-1?'Next: '+label(k+1)+' at '+STEPS[k+1][3]:'Last part of the video';
   $('prev').disabled=k===0;$('next').disabled=k===STEPS.length-1;
