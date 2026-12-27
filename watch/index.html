@@ -39,6 +39,8 @@ li.on .n{background:var(--blue);color:var(--navy)}
 .ctl button{flex:1;min-width:100px;white-space:nowrap;background:#11163a;color:#fff;border:2px solid #2a3170;border-radius:999px;padding:11px 14px;font-size:15px}
 .ctl button.on{border-color:var(--blue);color:var(--blue)}
 .ctl button.play{background:var(--blue);border-color:var(--blue);color:var(--navy);font-weight:bold}
+.hint{display:block;width:100%;margin:6px 0 2px;background:#fff3c4;color:#060923;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:bold}
+.hint[hidden]{display:none}
 .note{color:#9aa0b0;font-size:13px;text-align:center;margin-top:22px}
 .note a{color:var(--blue)}
 </style>
@@ -57,6 +59,7 @@ li.on .n{background:var(--blue);color:var(--navy)}
     <button id="snd" class="on" aria-pressed="true">Sound: On</button>
     <button id="bell" class="on" aria-pressed="true">Bell: On</button>
   </div>
+  <button id="bellhint" class="hint" hidden>&#128276; Tap here once to turn the bell on</button>
   <ol id="list"></ol>
   <p class="note">Tap any movement to jump the video there. Video by <a href="https://www.youtube.com/watch?v=-oWsJy20emc" target="_blank" rel="noopener">Living Well With Gwen</a>.</p>
 </div>
@@ -90,17 +93,31 @@ const STEPS=[
 const sec=t=>{const[m,s]=t.split(':').map(Number);return m*60+s};
 const T=STEPS.map(s=>sec(s[3]));
 const $=id=>document.getElementById(id);
-let cur=-1,player=null,ready=false,actx=null,playing=false;
+let cur=-1,player=null,ready=false,playing=false;
 const OPT=Object.assign({sound:true,bell:true},JSON.parse(localStorage.getItem('shibashiWatch')||'{}'));
 const save=()=>localStorage.setItem('shibashiWatch',JSON.stringify(OPT));
-function unlock(){try{actx=actx||new AudioContext();if(actx.state==='suspended')actx.resume()}catch(e){}}
-function bell(){if(!OPT.bell)return;try{unlock();const t=actx.currentTime;[528,792].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i?.08:.25,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+2.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+2.6)})}catch(e){}}
+// Bell as a real audio clip (plays even when an iPhone is on silent, unlike Web Audio)
+function makeBell(){const sr=22050,n=Math.floor(sr*2.6),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/sr,a=Math.min(1,t/0.01)*Math.exp(-t*2.2);
+    const x=a*(0.6*Math.sin(2*Math.PI*528*t)+0.25*Math.sin(2*Math.PI*1056*t)*Math.exp(-t*3)+0.15*Math.sin(2*Math.PI*792*t));
+    v.setInt16(44+i*2,Math.max(-1,Math.min(1,x*0.8))*32767,true)}
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+const BELL=new Audio(makeBell());BELL.preload='auto';
+let unlocked=false;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){if(unlocked)return;BELL.muted=true;const p=BELL.play();
+  const ok=()=>{BELL.pause();BELL.currentTime=0;BELL.muted=false;unlocked=true;$('bellhint').hidden=true};
+  if(p&&p.then)p.then(ok).catch(()=>{BELL.muted=false});else ok()}
+function bell(){if(!OPT.bell)return;try{BELL.muted=false;BELL.currentTime=0;BELL.play().catch(()=>{if(playing)$('bellhint').hidden=false})}catch(e){}}
 function paintOpts(){
   $('snd').textContent='Sound: '+(OPT.sound?'On':'Off');$('snd').classList.toggle('on',OPT.sound);$('snd').setAttribute('aria-pressed',OPT.sound);
   $('bell').textContent='Bell: '+(OPT.bell?'On':'Off');$('bell').classList.toggle('on',OPT.bell);$('bell').setAttribute('aria-pressed',OPT.bell);
 }
 function applySound(){if(ready){OPT.sound?player.unMute():player.mute()}}
-document.addEventListener('pointerdown',unlock);
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 
 const list=$('list');
 STEPS.forEach((s,k)=>{
@@ -133,14 +150,15 @@ $('prev').addEventListener('click',()=>jump(Math.max(0,cur-1)));
 $('next').addEventListener('click',()=>jump(Math.min(STEPS.length-1,cur+1)));
 show(0);paintOpts();
 $('snd').addEventListener('click',()=>{OPT.sound=!OPT.sound;save();paintOpts();applySound()});
-$('bell').addEventListener('click',()=>{OPT.bell=!OPT.bell;save();paintOpts();if(OPT.bell)bell()});
+$('bell').addEventListener('click',()=>{OPT.bell=!OPT.bell;save();paintOpts();if(OPT.bell)bell();else $('bellhint').hidden=true});
+$('bellhint').addEventListener('click',()=>{unlock();setTimeout(bell,150)});
 $('play').addEventListener('click',()=>{unlock();if(!ready)return;playing?player.pauseVideo():player.playVideo()});
 
 window.onYouTubeIframeAPIReady=function(){
   player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:VIDEO,
     playerVars:{rel:0,playsinline:1,modestbranding:1,start:T[0]},
     events:{onReady:()=>{ready=true;applySound()},
-      onStateChange:e=>{playing=e.data===1;$('play').innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play'}}});
+      onStateChange:e=>{playing=e.data===1;if(playing&&OPT.bell&&!unlocked)$('bellhint').hidden=false;$('play').innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play'}}});
 };
 setInterval(()=>{if(ready&&player.getCurrentTime){const t=player.getCurrentTime();if(t>=T[0]-0.5){const k=stepAt(t);if(k!==cur){const auto=playing&&cur>=0&&k===cur+1;show(k);if(auto)bell()}}}},500);
 </script>
